@@ -285,6 +285,7 @@ gtk_min_version = '>= 4.13.4'
 gio_dep = dependency('gio-2.0', version: glib_min_version)
 gtk_dep = dependency('gtk4', version: gtk_min_version)
 appstream_dep = dependency('appstream',
+  required : get_option('appstream'),
   fallback : ['appstream', 'appstream_dep'],
   default_options : [
     'systemd=false', 'apidocs=false', 'install-docs=false',
@@ -313,6 +314,7 @@ libadwaita_c_args = [
 config_h = configuration_data()
 config_h.set_quoted('GETTEXT_PACKAGE', 'libadwaita')
 config_h.set_quoted('LOCALEDIR', get_option('prefix') / get_option('localedir'))
+config_h.set('HAVE_APPSTREAM', appstream_dep.found())
 
 # Symbol visibility
 if target_system == 'windows'

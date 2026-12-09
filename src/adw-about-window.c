@@ -6,7 +6,9 @@
 
 #include "config.h"
 #include <glib/gi18n-lib.h>
+#ifdef HAVE_APPSTREAM
 #include <appstream.h>
+#endif
 
 #include "adw-about-window.h"
 
@@ -231,11 +233,13 @@ typedef struct {
   GtkLicense license;
 } LicenseAlias;
 
+#ifdef HAVE_APPSTREAM
 /* Deprecated SPDX IDs */
 static const LicenseAlias license_aliases [] = {
   { "GPL-2.0", GTK_LICENSE_GPL_2_0_ONLY },
   { "GPL-3.0", GTK_LICENSE_GPL_3_0_ONLY },
 };
+#endif
 
 typedef struct {
   char *name;
@@ -420,12 +424,14 @@ legal_showing_cb (AdwAboutWindow *self)
     g_idle_add_once ((GSourceOnceFunc) legal_showing_idle_cb, self);
 }
 
+#ifdef HAVE_APPSTREAM
 static gboolean
 get_release_for_version (AsRelease  *rel,
                          const char *version)
 {
   return !g_strcmp0 (as_release_get_version (rel), version);
 }
+#endif
 
 static void
 update_credits_legal_group (AdwAboutWindow *self)
@@ -1998,6 +2004,14 @@ GtkWidget *
 adw_about_window_new_from_appdata (const char *resource_path,
                                    const char *release_notes_version)
 {
+#ifndef HAVE_APPSTREAM
+  g_return_val_if_fail (resource_path, NULL);
+
+  g_warning ("libadwaita was built without AppStream support, so the metadata "
+             "at %s is not used; set the window properties directly", resource_path);
+
+  return adw_about_window_new ();
+#else
   AdwAboutWindow *self;
   GFile *appdata_file;
   char *appdata_uri;
@@ -2143,6 +2157,7 @@ adw_about_window_new_from_appdata (const char *resource_path,
   g_free (appdata_uri);
 
   return GTK_WIDGET (self);
+#endif
 }
 
 /**

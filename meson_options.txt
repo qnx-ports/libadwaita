@@ -3,6 +3,8 @@ option('profiling', type: 'boolean', value: false)
 
 option('introspection', type: 'feature', value: 'auto')
 option('vapi', type: 'boolean', value: true)
+option('appstream', type: 'feature', value: 'enabled',
+       description: 'Use AppStream for adw_about_{window,dialog}_new_from_appdata()')
 
 # Subproject
 option('package_subdir', type: 'string',
